@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude — Guia Avançado de Uso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f12;
+    --surface: #17171c;
+    --border: #27272f;
+    --accent: #5b7fff;
+    --accent2: #9f7aea;
+    --accent3: #34d399;
+    --text: #e4e4f0;
+    --muted: #7070a0;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Sora', sans-serif;
+    --sidebar-w: 280px;
+    --header-h: 56px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.75;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ─── SIDEBAR ─── */
+  #sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 100;
+  }
+
+  .sidebar-brand {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sidebar-brand span {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .sidebar-brand h1 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .sidebar-scroll {
+    overflow-y: auto;
+    flex: 1;
+    padding: 12px 0 32px;
+  }
+  .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+  .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .nav-section {
+    padding: 16px 24px 8px;
+  }
+  .nav-section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .nav-group { margin-bottom: 2px; }
+  .nav-group-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 6px 24px;
+    letter-spacing: .02em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color .15s;
+  }
+  .nav-group-title:hover { color: var(--text); }
+  .nav-group-title .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .nav-group-title .dot.purple { background: var(--accent2); }
+  .nav-group-title .dot.green { background: var(--accent3); }
+
+  .nav-items a.active.green {
+    color: var(--accent3);
+    border-left-color: var(--accent3);
+    background: rgba(52,211,153,.08);
+  }
+
+  .nav-items { display: none; }
+  .nav-group.open .nav-items { display: block; }
+
+  .nav-items a {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 5px 24px 5px 36px;
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: color .15s, border-color .15s, background .15s;
+    line-height: 1.4;
+  }
+  .nav-items a:hover {
+    color: var(--text);
+    background: rgba(91,127,255,.06);
+  }
+  .nav-items a.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(91,127,255,.08);
+  }
+
+  /* ─── MAIN ─── */
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    max-width: calc(100% - var(--sidebar-w));
+  }
+
+  .content-wrapper {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 60px 48px 100px;
+  }
+
+  /* ─── ARTICLE HEADER ─── */
+  .article-hero {
+    margin-bottom: 64px;
+  }
+  .article-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .article-title {
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 20px;
+    letter-spacing: -.02em;
+  }
+  .article-intro {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.8;
+    border-left: 3px solid var(--accent);
+    padding-left: 20px;
+  }
+
+  /* ─── PART HEADER ─── */
+  .part-header {
+    margin: 72px 0 40px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .part-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+  .part-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -.01em;
+  }
+
+  /* ─── ITEM CARD ─── */
+  .item {
+    margin-bottom: 36px;
+    scroll-margin-top: 32px;
+  }
+  .item-header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+  .item-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    flex-shrink: 0;
+    min-width: 26px;
+  }
+  .item-num.purple { color: var(--accent2); }
+  .item-num.green { color: var(--accent3); }
+  .item-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -.01em;
+  }
+  .item-body {
+    padding-left: 40px;
+    color: #b0b0cc;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .item-highlight {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+    padding: 10px 14px;
+    background: rgba(91,127,255,.05);
+    border-radius: 6px;
+    border-left: 2px solid var(--accent);
+    font-style: italic;
+  }
+
+  /* credit block */
+  .article-credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+  }
+  .article-credit a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .article-credit a:hover { text-decoration: underline; }
+  .article-credit.purple a { color: var(--accent2); }
+  .article-credit.green a { color: var(--accent3); }
+  .article-credit .sep { color: var(--border); }
+
+  /* prompt box for article 3 */
+  .prompt-box {
+    position: relative;
+    margin-top: 12px;
+    max-width: 520px;
+    margin-bottom: 10px;
+  }
+  .prompt-box .code-block {
+    max-height: 160px;
+    overflow-y: auto;
+    padding-right: 48px;
+    margin-top: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .prompt-box .code-block::-webkit-scrollbar { width: 5px; }
+  .prompt-box .code-block::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(52,211,153,.12);
+    border: 1px solid rgba(52,211,153,.3);
+    color: var(--accent3);
+    border-radius: 5px;
+    padding: 3px 9px;
+    font-family: var(--mono);
+    font-size: 10px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { background: rgba(52,211,153,.22); }
+  .copy-btn.copied { color: #fff; background: rgba(52,211,153,.35); }
+
+  /* divider between articles */
+  .article-divider {
+    margin: 80px 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 50%, transparent 100%);
+    opacity: .4;
+  }
+
+  /* code block */
+  .code-block {
+    background: #13131a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #c0c0e0;
+    margin-top: 10px;
+    white-space: pre-wrap;
+    line-height: 1.6;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 860px) {
+    #sidebar { transform: translateX(-100%); transition: transform .25s; }
+    #sidebar.open { transform: none; }
+    main { margin-left: 0; max-width: 100%; }
+    .content-wrapper { padding: 32px 24px 80px; }
+    .menu-toggle {
+      display: flex;
+      position: fixed;
+      bottom: 20px; right: 20px;
+      z-index: 200;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 48px; height: 48px;
+      align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      box-shadow: 0 4px 24px rgba(91,127,255,.4);
+    }
+  }
+  @media (min-width: 861px) { .menu-toggle { display: none; } }
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="sidebar-brand">
+    <span>Guia Avançado</span>
+    <h1>Claude — Como Usar de Verdade</h1>
+  </div>
+  <div class="sidebar-scroll">
+
+    <!-- Article 1 -->
+    <div class="nav-section">
+      <div class="nav-section-label">Artigo 1</div>
+      <div class="nav-group open">
+        <div class="nav-group-title" onclick="toggleGroupAndScroll(this, 'artigo1')">
+          <span class="dot"></span> 30 Workflows do Claude
+        </div>
+        <div class="nav-items">
+          <a href="#a1-part1">Parte 1 — Skills Essenciais</a>
+          <a href="#a1-s1">01. PDF</a>
+          <a href="#a1-s2">02. DOCX</a>
+          <a href="#a1-s3">03. PPTX</a>
+          <a href="#a1-s4">04. XLSX</a>
+          <a href="#a1-s5">05. Frontend Design</a>
+          <a href="#a1-s6">06. Canvas Design</a>
+          <a href="#a1-s7">07. SEO</a>
+          <a href="#a1-s8">08. Brand Guidelines</a>
+          <a href="#a1-s9">09. Marketing Bundle</a>
+          <a href="#a1-s10">10. Obsidian</a>
+          <a href="#a1-part2">Parte 2 — Workflows</a>
+          <a href="#a1-s11">11. Briefing Matinal</a>
+          <a href="#a1-s12">12. Pipeline de Conteúdo</a>
+          <a href="#a1-s13">13. Relatório Semanal</a>
+          <a href="#a1-s14">14. Respostas de E-mail</a>
+          <a href="#a1-s15">15. Inteligência Competitiva</a>
+          <a href="#a1-s16">16. Organização de Arquivos</a>
+          <a href="#a1-s17">17. Onboarding de Clientes</a>
+          <a href="#a1-s18">18. Resumo de Aprendizado</a>
+          <a href="#a1-s19">19. Redes Sociais</a>
+          <a href="#a1-s20">20. Notas Fiscais e Recibos</a>
+          <a href="#a1-part3">Parte 3 — Power Users</a>
+          <a href="#a1-s21">21. Arquivo de Contexto</a>
+          <a href="#a1-s22">22. CLAUDE.md em Projetos</a>
+          <a href="#a1-s23">23. Biblioteca de Prompts</a>
+          <a href="#a1-s24">24. Sistema de Templates</a>
+          <a href="#a1-s25">25. Checklist de Qualidade</a>
+          <a href="#a1-s26">26. Protocolo de Erros</a>
+          <a href="#a1-s27">27. Workspace Multi-Projeto</a>
+          <a href="#a1-s28">28. Stack de Conectores</a>
+          <a href="#a1-s29">29. Loop de Feedback</a>
+          <a href="#a1-s30">30. Criador de Skills</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Article 2 -->
+    <div class="nav-section">
+      <div class="nav-section-label">Artigo 2</div>
+      <div class="nav-group">
+        <div class="nav-group-title" onclick="toggleGroupAndScroll(this, 'artigo2')">
+          <span class="dot purple"></span> 40 Recursos do Claude
+        </div>
+        <div class="nav-items">
+          <a href="#a2-part1">Parte 1 — Interface Chat</a>
+          <a href="#a2-f1">01. Instruções Personalizadas</a>
+          <a href="#a2-f2">02. Memória</a>
+          <a href="#a2-f3">03. Projetos</a>
+          <a href="#a2-f4">04. Artifacts</a>
+          <a href="#a2-f5">05. Arquivos em Projetos</a>
+          <a href="#a2-f6">06. Raciocínio Estendido</a>
+          <a href="#a2-f7">07. Renderização LaTeX</a>
+          <a href="#a2-f8">08. Busca na Web</a>
+          <a href="#a2-f9">09. Estilos de Conversa</a>
+          <a href="#a2-f10">10. Atalhos de Teclado</a>
+          <a href="#a2-f11">11. Conversas Simultâneas</a>
+          <a href="#a2-f12">12. Download de Artifacts</a>
+          <a href="#a2-part2">Parte 2 — Desktop & Cowork</a>
+          <a href="#a2-f13">13. Aba Cowork</a>
+          <a href="#a2-f14">14. Permissões de Pasta</a>
+          <a href="#a2-f15">15. Tarefas Agendadas</a>
+          <a href="#a2-f16">16. Sub-agentes</a>
+          <a href="#a2-f17">17. Comandos Slash</a>
+          <a href="#a2-f18">18. Plugins</a>
+          <a href="#a2-f19">19. Conectores</a>
+          <a href="#a2-f20">20. Claude no Chrome</a>
+          <a href="#a2-f21">21. Processamento em Lote</a>
+          <a href="#a2-f22">22. Histórico de Sessões</a>
+          <a href="#a2-part3">Parte 3 — Claude Code</a>
+          <a href="#a2-f23">23. Claude Code (Terminal)</a>
+          <a href="#a2-f24">24. Modo Planejamento</a>
+          <a href="#a2-f25">25. Arquivo CLAUDE.md</a>
+          <a href="#a2-f26">26. /compact e /clear</a>
+          <a href="#a2-f27">27. Troca de Modelo</a>
+          <a href="#a2-f28">28. Feedback por Screenshot</a>
+          <a href="#a2-f29">29. Uma Conversa por Feature</a>
+          <a href="#a2-f30">30. Integração Git</a>
+          <a href="#a2-f31">31. Servidores MCP</a>
+          <a href="#a2-f32">32. Context Engineering</a>
+          <a href="#a2-part4">Parte 4 — API Avançada</a>
+          <a href="#a2-f33">33. Acesso via API</a>
+          <a href="#a2-f34">34. System Prompts via API</a>
+          <a href="#a2-f35">35. Respostas em Streaming</a>
+          <a href="#a2-f36">36. Tool Use / Function Calling</a>
+          <a href="#a2-f37">37. Controle de Temperature</a>
+          <a href="#a2-f38">38. Saídas Estruturadas</a>
+          <a href="#a2-f39">39. Processamento em Batch</a>
+          <a href="#a2-f40">40. Frameworks de Avaliação</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Article 3 -->
+    <div class="nav-section">
+      <div class="nav-section-label">Artigo 3</div>
+      <div class="nav-group">
+        <div class="nav-group-title" onclick="toggleGroupAndScroll(this, 'artigo3')">
+          <span class="dot green"></span> 18 Passos para Usar o Claude
+        </div>
+        <div class="nav-items">
+          <a href="#a3-s1">01. Crie um Projeto</a>
+          <a href="#a3-s2">02. Diga ao Claude quem você é</a>
+          <a href="#a3-s3">03. Instruções Personalizadas</a>
+          <a href="#a3-s4">04. Claude não é buscador</a>
+          <a href="#a3-s5">05. Peça perguntas primeiro</a>
+          <a href="#a3-s6">06. Clone seu estilo de escrita</a>
+          <a href="#a3-s7">07. Claude como parceiro de debate</a>
+          <a href="#a3-s8">08. Raciocínio Estendido</a>
+          <a href="#a3-s9">09. Claude escreve prompts para o Claude</a>
+          <a href="#a3-s10">10. Especifique o tamanho do output</a>
+          <a href="#a3-s11">11. Elimine o preâmbulo</a>
+          <a href="#a3-s12">12. Não se reexplique em cada conversa</a>
+          <a href="#a3-s13">13. Nova conversa para novo tópico</a>
+          <a href="#a3-s14">14. Método Feynman para aprender</a>
+          <a href="#a3-s15">15. Planejamento de viagem personalizado</a>
+          <a href="#a3-s16">16. Análise de despesas mensais</a>
+          <a href="#a3-s17">17. Parceiro pessoal de reflexão</a>
+          <a href="#a3-s18">18. Stress-test de ideias de negócio</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</nav>
+
+<main>
+<div class="content-wrapper">
+
+  <!-- ═══════════════════════════════════════════════
+       ARTIGO 1
+  ═══════════════════════════════════════════════ -->
+  <div class="article-hero" id="artigo1">
+    <div class="article-tag">Artigo 01 — Skills &amp; Workflows</div>
+    <h2 class="article-title">30 Workflows do Claude que a maioria dos usuários nunca conhece — e isso custa horas toda semana</h2>
+    <p class="article-intro">Skills ensinam ao Claude <em>como</em> fazer. Workflows ensinam <em>quando</em> e em qual ordem. Combinados, eles transformam o Claude de assistente de chat em sistema operacional pessoal.</p>
+    <div class="article-credit">
+      <span>✍︎</span>
+      <span>Khairallah AL-Awady</span>
+      <span class="sep">·</span>
+      <span>X: <a href="https://x.com/eng_khairallah1" target="_blank" rel="noopener">@eng_khairallah1</a></span>
+    </div>
+  </div>
+
+  <!-- PARTE 1 -->
+  <div class="part-header" id="a1-part1">
+    <div class="part-label">Parte 1</div>
+    <div class="part-title">Skills Essenciais que a Maioria dos Usuários Nunca Instala (1–10)</div>
+  </div>
+
+  <div class="item" id="a1-s1">
+    <div class="item-header"><span class="item-num">01</span><span class="item-title">Skill de Processamento de PDF</span></div>
+    <div class="item-body">
+      Leia PDFs, extraia tabelas, preencha formulários, mescle documentos e divida arquivos. Esta é a Skill de maior utilidade para quem trabalha com documentos. Em vez de usar três ferramentas online diferentes para lidar com PDFs, o Claude faz tudo nativamente.
+      <div class="item-highlight">A maioria dos usuários faz upload de um PDF e pede ao Claude para "ler". A Skill de PDF realiza extração completa com output estruturado, análise de tabelas e processamento em lote.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a1-s2">
+    <div class="item-header"><span class="item-num">02</span><span class="item-title">Skill DOCX</span></div>
+    <div class="item-body">
+      Crie e edite documentos Word com formatação adequada, controle de alterações, comentários e layouts profissionais. Não o texto genérico que o Claude produz no chat — arquivos .docx reais com cabeçalhos, números de página e formatação de verdade.
+      <div class="item-highlight">A maioria dos usuários copia o texto do Claude e cola manualmente no Word. A Skill DOCX cria o documento final diretamente.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a1-s3">
+    <div class="item-header"><span class="item-num">03</span><span class="item-title">Skill PPTX</span></div>
+    <div class="item-body">
+      Gere decks de apresentação a partir de descrições em linguagem natural. Layouts, gráficos, notas do apresentador e design consistente — tudo produzido automaticamente. Diga "crie uma apresentação de 12 slides para minha startup" e receba um arquivo PowerPoint real.
+      <div class="item-highlight">A maioria dos usuários monta slides manualmente e cola o texto do Claude um por um. Isso é dramaticamente mais rápido.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a1-s4">
+    <div class="item-header"><span class="item-num">04</span><span class="item-title">Skill XLSX</span></div>
+    <div class="item-body">
+      Crie planilhas com fórmulas, análises, formatação e gráficos usando instruções em linguagem natural. Peça ao Claude para "criar um modelo financeiro com projeções de receita para 12 meses" e receba uma planilha funcional com fórmulas reais.
+      <div class="item-highlight">A maioria dos usuários pede a fórmula ao Claude e depois a digita no Excel. A Skill XLSX elimina esse intermediário.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a1-s5">
+    <div class="item-header"><span class="item-num">05</span><span class="item-title">Skill de Frontend Design</span></div>
+    <div class="item-body">
+      Escape da estética genérica de "IA". Esta Skill ensina ao Claude sistemas de design reais — tipografia marcante, paletas de cores distintas, layouts profissionais. Mais de 277 mil instalações por um motivo. Se você cria qualquer coisa com interface de usuário, esta Skill é inegociável.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s6">
+    <div class="item-header"><span class="item-num">06</span><span class="item-title">Skill de Canvas Design</span></div>
+    <div class="item-body">
+      Gráficos para redes sociais, pôsteres, capas e conteúdo visual gerados a partir de descrições textuais. Output como PNG ou PDF. Se você cria qualquer tipo de conteúdo visual, isso elimina a necessidade de uma ferramenta de design separada para a maioria das tarefas.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s7">
+    <div class="item-header"><span class="item-num">07</span><span class="item-title">Skill de SEO</span></div>
+    <div class="item-body">
+      Auditorias completas de sites, validação de schema, análise de palavras-chave e otimização de conteúdo. Doze sub-skills cobrindo cada parte do SEO.
+      <div class="item-highlight">A maioria dos usuários pede conselhos genéricos de SEO ao Claude. A Skill de SEO executa uma auditoria sistemática com descobertas específicas e acionáveis.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a1-s8">
+    <div class="item-header"><span class="item-num">08</span><span class="item-title">Skill de Brand Guidelines</span></div>
+    <div class="item-body">
+      Codifique sua marca — cores, fontes, tom de voz, regras de mensagem — em uma Skill que se aplica automaticamente em todo lugar. Cada documento, cada design, cada conteúdo segue os padrões da sua marca sem você precisar lembrar ao Claude toda vez.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s9">
+    <div class="item-header"><span class="item-num">09</span><span class="item-title">Bundle de Skills de Marketing</span></div>
+    <div class="item-body">
+      Mais de vinte Skills em um único pacote cobrindo CRO, copywriting, SEO, sequências de e-mail e estratégias de crescimento. Se você trabalha em marketing, esta instalação única dá ao Claude conhecimento especializado em toda a sua área de atuação.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s10">
+    <div class="item-header"><span class="item-num">10</span><span class="item-title">Skills para Obsidian</span></div>
+    <div class="item-body">
+      Desenvolvido pelo CEO do Obsidian. Marcação automática, vinculação e organização do seu vault no Obsidian. Se você usa o Obsidian para notas e pesquisas, esta Skill transforma o Claude em um gerenciador de vault que mantém tudo organizado e interconectado.
+    </div>
+  </div>
+
+  <!-- PARTE 2 -->
+  <div class="part-header" id="a1-part2">
+    <div class="part-label">Parte 2</div>
+    <div class="part-title">Workflows que Economizam Horas Toda Semana (11–20)</div>
+  </div>
+
+  <div class="item" id="a1-s11">
+    <div class="item-header"><span class="item-num">11</span><span class="item-title">O Workflow de Briefing Matinal</span></div>
+    <div class="item-body">
+      Configure uma vez e execute toda manhã: verifique e-mails urgentes, resuma mensagens do Slack, puxe a agenda do dia, identifique as três prioridades mais importantes. Execute como tarefa agendada às 7h. Você acorda com um relatório situacional completo todo dia.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s12">
+    <div class="item-header"><span class="item-num">12</span><span class="item-title">O Pipeline de Produção de Conteúdo</span></div>
+    <div class="item-body">
+      Um workflow de quatro etapas que leva qualquer tópico da ideia ao artigo publicado. Pesquisa → briefing → outline → rascunho → edição e polimento. Execute tudo em uma sessão no Cowork. Um artigo completo em menos de 30 minutos.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s13">
+    <div class="item-header"><span class="item-num">13</span><span class="item-title">O Compilador de Relatório Semanal</span></div>
+    <div class="item-body">
+      Toda sexta às 17h: puxe todas as tarefas concluídas na semana, resuma métricas-chave, compile conquistas, bloqueadores e prioridades da próxima semana em um relatório formatado. Salve em /Relatórios. Seu relatório semanal se escreve sozinho.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s14">
+    <div class="item-header"><span class="item-num">14</span><span class="item-title">O Workflow de Respostas de E-mail</span></div>
+    <div class="item-body">
+      Para cada e-mail que precisa de resposta: leia o e-mail, identifique o pedido, rascunhe uma resposta profissional em até cinco frases com um próximo passo claro, ajustando o nível de formalidade ao remetente. Processe vinte e-mails no tempo em que normalmente escreveria três.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s15">
+    <div class="item-header"><span class="item-num">15</span><span class="item-title">O Workflow de Inteligência Competitiva</span></div>
+    <div class="item-body">
+      Recorrente mensal: pesquise concorrentes, verifique novos lançamentos, mudanças de preço, atualizações de funcionalidades e declarações públicas, compare com seu posicionamento atual. Salve um briefing de inteligência competitiva. Mantenha-se informado sem gastar horas em pesquisa manual.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s16">
+    <div class="item-header"><span class="item-num">16</span><span class="item-title">O Workflow de Organização de Arquivos</span></div>
+    <div class="item-body">
+      Semanal: escaneie a pasta Downloads, classifique arquivos por tipo, renomeie com convenção consistente, delete o que tiver mais de 60 dias sem marcação de importância. Seu espaço digital se mantém limpo automaticamente.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s17">
+    <div class="item-header"><span class="item-num">17</span><span class="item-title">O Workflow de Onboarding de Clientes</span></div>
+    <div class="item-body">
+      Para cada novo cliente: crie uma pasta, gere um documento de boas-vindas a partir do seu template, crie um cronograma baseado no escopo, rascunhe um e-mail de onboarding. Novos clientes recebem uma experiência profissional em minutos, não horas.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s18">
+    <div class="item-header"><span class="item-num">18</span><span class="item-title">O Workflow de Resumo de Aprendizado</span></div>
+    <div class="item-body">
+      Após consumir qualquer conteúdo educacional: leia suas anotações, extraia conceitos-chave, identifique como cada conceito se aplica ao trabalho atual, crie um resumo de uma página com itens de ação. Salve em /Aprendizado. Cada livro e curso vira conhecimento acionável.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s19">
+    <div class="item-header"><span class="item-num">19</span><span class="item-title">O Workflow de Agendamento de Redes Sociais</span></div>
+    <div class="item-body">
+      Semanal: com base no calendário de conteúdo, rascunhe posts para cada plataforma para a semana seguinte, formatados para cada rede — Twitter até 280 caracteres, LinkedIn até 200 palavras, Instagram com hashtags. Salve em /Social organizado por dia. Uma semana completa de conteúdo em uma sessão.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s20">
+    <div class="item-header"><span class="item-num">20</span><span class="item-title">O Workflow de Notas Fiscais e Recibos</span></div>
+    <div class="item-body">
+      Mensal: processe todas as imagens de recibos em /Recibos, extraia data, fornecedor, valor e categoria, crie uma planilha com todas as transações por categoria, calcule totais, sinalize anomalias. Salve em /Financeiro. Um controle de despesas que levaria uma hora fica pronto em minutos.
+    </div>
+  </div>
+
+  <!-- PARTE 3 -->
+  <div class="part-header" id="a1-part3">
+    <div class="part-label">Parte 3</div>
+    <div class="part-title">Configurações para Power Users (21–30)</div>
+  </div>
+
+  <div class="item" id="a1-s21">
+    <div class="item-header"><span class="item-num">21</span><span class="item-title">O Arquivo de Contexto Mestre</span></div>
+    <div class="item-body">
+      Crie um arquivo <code>context.md</code> com tudo que o Claude precisa saber sobre você: quem você é, sua audiência, tom de voz, projetos atuais, tópicos cobertos. Adicione "Leia context.md completamente antes de iniciar qualquer tarefa" em cada Skill e workflow.
+      <div class="item-highlight">Este único arquivo elimina a necessidade de se reapresentar em cada conversa.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a1-s22">
+    <div class="item-header"><span class="item-num">22</span><span class="item-title">O Arquivo CLAUDE.md para Projetos de Código</span></div>
+    <div class="item-body">
+      Se você usa o Claude Code, crie um arquivo <code>CLAUDE.md</code> na raiz de cada projeto. Inclua seu stack tecnológico, convenções de código, estrutura de pastas e preferências. O Claude lê isso antes de cada sessão e segue automaticamente. Toda vez que você corrigir o Claude duas vezes na mesma coisa, adicione aqui.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s23">
+    <div class="item-header"><span class="item-num">23</span><span class="item-title">A Biblioteca de Prompts</span></div>
+    <div class="item-body">
+      Crie uma pasta <code>/Prompts</code> e salve seus melhores prompts como arquivos individuais: <code>pesquisa-conteudo.md</code>, <code>revisao-codigo.md</code>, <code>rascunho-email.md</code>. Em vez de escrever prompts do zero toda vez, referencie sua biblioteca salva.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s24">
+    <div class="item-header"><span class="item-num">24</span><span class="item-title">O Sistema de Templates</span></div>
+    <div class="item-body">
+      Construa templates para cada output recorrente: template de relatório, templates de e-mail para cenários comuns, templates de documentos com sua formatação de marca, templates de slides com sua estrutura padrão. Faça upload para um Projeto no Claude e referencie quando necessário.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s25">
+    <div class="item-header"><span class="item-num">25</span><span class="item-title">O Checklist de Avaliação</span></div>
+    <div class="item-body">
+      Crie um checklist de qualidade que o Claude execute em todo output antes de entregá-lo:
+      <div class="code-block">Antes de entregar qualquer output, verifique:
+- Segue completamente as instruções?
+- Está no formato e tamanho corretos?
+- Todas as afirmações são específicas (números, nomes, datas)?
+- Corresponde ao tom exigido?
+- Eu me sentiria confortável compartilhando com um cliente sem editar?
+
+Se alguma resposta for não, corrija antes de apresentar.</div>
+      <div class="item-highlight">Adicione isso ao final de cada Skill. A qualidade sobe imediatamente.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a1-s26">
+    <div class="item-header"><span class="item-num">26</span><span class="item-title">O Protocolo de Recuperação de Erros</span></div>
+    <div class="item-body">
+      Quando o Claude erra, a maioria dos usuários apenas corrige no momento e segue em frente. Power users atualizam suas Skills: "Adicione uma regra: nunca use voz passiva em copy de marketing." Cada erro se torna uma correção permanente.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s27">
+    <div class="item-header"><span class="item-num">27</span><span class="item-title">O Workspace Multi-Projeto</span></div>
+    <div class="item-body">
+      Configure Projetos separados no Claude para cada área principal do seu trabalho. Cada projeto tem seu próprio system prompt, arquivos de conhecimento e histórico de conversas. Alterne entre projetos quando mudar de modo de trabalho. Isso mantém o contexto limpo e os outputs relevantes.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s28">
+    <div class="item-header"><span class="item-num">28</span><span class="item-title">O Stack de Conectores</span></div>
+    <div class="item-body">
+      Conecte todos os apps que você usa diariamente: Gmail para e-mails, Google Calendar para agenda, Slack para comunicações, Google Drive para arquivos, Notion para gestão do conhecimento. Quanto mais o Claude puder acessar diretamente, menos tempo você gasta como intermediário entre suas ferramentas e sua IA.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s29">
+    <div class="item-header"><span class="item-num">29</span><span class="item-title">O Sistema de Loop de Feedback</span></div>
+    <div class="item-body">
+      Toda sexta, passe 15 minutos revisando os outputs do Claude da semana: qual output não atingiu meu padrão? Que mudança de instrução teria corrigido? Que nova tarefa posso adicionar ao meu workflow? Atualize Skills e workflows com base nas respostas. Este é o efeito de composição que a maioria dos usuários nunca percebe.
+    </div>
+  </div>
+
+  <div class="item" id="a1-s30">
+    <div class="item-header"><span class="item-num">30</span><span class="item-title">O Workflow de Criação de Skills</span></div>
+    <div class="item-body">
+      Use a meta-skill Skill Creator para criar novas Skills sob demanda. Descreva um workflow que você faz manualmente e deixe o Claude convertê-lo em uma Skill permanente: "Atualmente faço X manualmente toda semana. Transforme isso em uma Skill que o Claude possa executar automaticamente com qualidade consistente."
+      <div class="item-highlight">Cada tarefa repetitiva se torna uma Skill automatizada. Seu sistema fica mais poderoso toda semana.</div>
+    </div>
+  </div>
+
+  <div class="article-divider"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       ARTIGO 2
+  ═══════════════════════════════════════════════ -->
+  <div class="article-hero" id="artigo2">
+    <div class="article-tag">Artigo 02 — Configuração Avançada</div>
+    <h2 class="article-title">Como Configurar o Claude de Verdade: 40 Recursos que a Maioria dos Usuários Nunca Tocou</h2>
+    <p class="article-intro">Existe uma diferença enorme entre usar o Claude como chatbot e usá-lo como sistema de trabalho. Esses 40 recursos são a diferença.</p>
+    <div class="article-credit purple">
+      <span>✍︎</span>
+      <span>Khairallah AL-Awady</span>
+      <span class="sep">·</span>
+      <span>X: <a href="https://x.com/eng_khairallah1" target="_blank" rel="noopener">@eng_khairallah1</a></span>
+    </div>
+  </div>
+
+  <!-- PARTE 1 -->
+  <div class="part-header" id="a2-part1">
+    <div class="part-label">Parte 1</div>
+    <div class="part-title">Configurações do Chat Claude (Recursos 1–12)</div>
+  </div>
+
+  <div class="item" id="a2-f1">
+    <div class="item-header"><span class="item-num purple">01</span><span class="item-title">Instruções Personalizadas (Seu System Prompt Permanente)</span></div>
+    <div class="item-body">
+      Vá em Configurações e encontre Instruções Personalizadas. Este é um prompt persistente injetado em todas as conversas que você inicia. A maioria das pessoas deixa em branco. É como contratar alguém e nunca dizer quem você é ou o que faz. Escreva seu cargo, setor, formato de output preferido e estilo de comunicação.
+      <div class="item-highlight">Uma vez feito, toda conversa começa com contexto, não do zero.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f2">
+    <div class="item-header"><span class="item-num purple">02</span><span class="item-title">Memória</span></div>
+    <div class="item-body">
+      O Claude pode lembrar coisas sobre você entre conversas: seu nome, projetos, preferências, ferramentas. Mas só funciona se você ativamente dizer coisas que valem ser lembradas durante as conversas. Diga "lembre que uso Next.js e Supabase em todos os meus projetos" e isso persiste permanentemente.
+      <div class="item-highlight">A maioria dos iniciantes não sabe que isso existe e reexplica toda a sua configuração em cada sessão.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f3">
+    <div class="item-header"><span class="item-num purple">03</span><span class="item-title">Projetos</span></div>
+    <div class="item-body">
+      Projetos permitem criar um espaço de trabalho dedicado com seu próprio system prompt e arquivos enviados. Em vez de colar o mesmo contexto em cada chat, crie um projeto para cada workflow principal: um para redação de conteúdo, um para revisão de código, um para pesquisa. Cada um tem memória e instruções persistentes.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f4">
+    <div class="item-header"><span class="item-num purple">04</span><span class="item-title">Artifacts</span></div>
+    <div class="item-body">
+      Quando o Claude gera código, documentos ou visualizações, ele pode renderizá-los em um painel de preview ao vivo ao lado da conversa. A maioria dos iniciantes vê código como texto no chat. Artifacts exibem como output interativo, executável e editável. Você pode copiar, baixar ou iterar diretamente.
+      <div class="item-highlight">Ative isso. Muda completamente a experiência.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f5">
+    <div class="item-header"><span class="item-num purple">05</span><span class="item-title">Arquivos de Conhecimento em Projetos</span></div>
+    <div class="item-body">
+      Você pode fazer upload de documentos diretamente em um Projeto do Claude e eles se tornam contexto permanente: guias de estilo, documentos de marca, especificações de produto, documentação de código. Qualquer coisa que você normalmente colaria no início de cada conversa pode viver permanentemente no projeto.
+      <div class="item-highlight">A maioria dos iniciantes cola o mesmo documento cinquenta vezes. Faça upload uma vez. Nunca mais pense nisso.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f6">
+    <div class="item-header"><span class="item-num purple">06</span><span class="item-title">Raciocínio Estendido (Extended Thinking)</span></div>
+    <div class="item-body">
+      O Claude pode raciocinar problemas complexos passo a passo antes de responder. A maioria dos usuários recebe uma resposta rápida e assume que é tudo que o Claude pode fazer. O raciocínio estendido faz o Claude desacelerar, considerar casos extremos, explorar alternativas e produzir output dramaticamente melhor em tarefas complexas.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f7">
+    <div class="item-header"><span class="item-num purple">07</span><span class="item-title">Renderização de LaTeX</span></div>
+    <div class="item-body">
+      Se você trabalha com matemática, ciências, finanças ou qualquer coisa envolvendo equações e fórmulas, o Claude renderiza LaTeX nativamente. A maioria dos iniciantes vê código LaTeX bruto e pensa que o Claude está com problema. Não está. A renderização está acontecendo. Você só precisa saber que ela existe.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f8">
+    <div class="item-header"><span class="item-num purple">08</span><span class="item-title">Busca na Web</span></div>
+    <div class="item-body">
+      O Claude pode pesquisar na web em tempo real. Sem mais dados desatualizados. Se você precisa de informações atuais — cotações, notícias, eventos recentes, documentação ao vivo — o Claude pode puxar diretamente.
+      <div class="item-highlight">A maioria dos iniciantes não percebe que isso está disponível e continua recebendo informações desatualizadas sem questionar.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f9">
+    <div class="item-header"><span class="item-num purple">09</span><span class="item-title">Estilos de Conversa</span></div>
+    <div class="item-body">
+      Você pode personalizar como o Claude se comunica: mais conciso, mais detalhado, mais informal, mais formal. Em vez de pedir ao Claude para ajustar o tom em cada conversa, defina seu estilo preferido uma vez e ele se aplica em todo lugar.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f10">
+    <div class="item-header"><span class="item-num purple">10</span><span class="item-title">Atalhos de Teclado</span></div>
+    <div class="item-body">
+      O Claude tem um conjunto completo de atalhos de teclado que a maioria dos usuários nunca descobre: nova conversa, alternar barra lateral, copiar última resposta, navegar entre chats — tudo disponível sem tocar no mouse. Se você usa o Claude diariamente, esses atalhos economizam tempo real toda semana.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f11">
+    <div class="item-header"><span class="item-num purple">11</span><span class="item-title">Múltiplas Conversas Simultâneas</span></div>
+    <div class="item-body">
+      Você pode ter várias conversas abertas ao mesmo tempo em abas diferentes: uma para pesquisa, uma para redação, uma para código. A maioria dos iniciantes usa o Claude em uma única thread e perde contexto ao mudar de assunto. Separe seus workflows. Mantenha cada conversa focada em uma coisa.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f12">
+    <div class="item-header"><span class="item-num purple">12</span><span class="item-title">Download e Compartilhamento de Artifacts</span></div>
+    <div class="item-body">
+      Todo artifact que o Claude cria pode ser baixado como arquivo ou compartilhado via link: código, documentos, visualizações, apps interativos. A maioria dos iniciantes tira screenshot dos outputs ou copia e cola manualmente. Baixe o arquivo real.
+    </div>
+  </div>
+
+  <!-- PARTE 2 -->
+  <div class="part-header" id="a2-part2">
+    <div class="part-label">Parte 2</div>
+    <div class="part-title">Claude Desktop e Cowork (Recursos 13–22)</div>
+  </div>
+
+  <div class="item" id="a2-f13">
+    <div class="item-header"><span class="item-num purple">13</span><span class="item-title">Aba Cowork do Claude Desktop</span></div>
+    <div class="item-body">
+      Dentro do Claude Desktop há uma aba chamada Cowork. Isso não é chat. É delegação. Você descreve o resultado que quer e o Claude o executa diretamente nos seus arquivos: lê pastas, cria documentos, organiza dados, processa arquivos em lote — tudo acontece no seu computador real.
+      <div class="item-highlight">A maioria dos iniciantes nunca sai da aba Chat. O Cowork é o recurso mais subestimado em todo o produto.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f14">
+    <div class="item-header"><span class="item-num purple">14</span><span class="item-title">Permissões de Acesso a Pastas</span></div>
+    <div class="item-body">
+      Ao usar o Cowork, você concede ao Claude acesso a pastas específicas da sua máquina. Tudo roda em um ambiente sandboxed. Você controla exatamente o que o Claude pode ver e tocar. Configure suas pastas de trabalho, conceda acesso ao Claude e veja-o trabalhar de verdade.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f15">
+    <div class="item-header"><span class="item-num purple">15</span><span class="item-title">Tarefas Agendadas</span></div>
+    <div class="item-body">
+      Digite <code>/schedule</code> no Cowork e você pode configurar tarefas automatizadas recorrentes: briefings matinais diários, geração semanal de relatórios, limpeza de arquivos às sextas. O Claude as executa no horário agendado enquanto o app desktop estiver aberto.
+      <div class="item-highlight">Este é um assistente pessoal de IA rodando no piloto automático. A maioria dos usuários não sabe que isso existe.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f16">
+    <div class="item-header"><span class="item-num purple">16</span><span class="item-title">Sub-agentes (Processamento Paralelo)</span></div>
+    <div class="item-body">
+      Quando o Claude recebe uma tarefa complexa no Cowork, ele pode criar múltiplos sub-agentes que trabalham simultaneamente. Em vez de processar dez arquivos um a um, ele roda cinco agentes em paralelo e termina em uma fração do tempo.
+      <div class="item-highlight">A maioria dos iniciantes dá ao Claude uma tarefa por vez e espera. Dê um lote e deixe os sub-agentes cuidarem.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f17">
+    <div class="item-header"><span class="item-num purple">17</span><span class="item-title">Comandos Slash</span></div>
+    <div class="item-body">
+      O Cowork tem comandos slash integrados para operações comuns: <code>/schedule</code>, <code>/strategy</code>, <code>/plan-launch</code> e muitos outros dependendo dos plugins instalados. São workflows pré-construídos acionados por um único comando. A maioria dos usuários digita tudo do zero toda vez.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f18">
+    <div class="item-header"><span class="item-num purple">18</span><span class="item-title">Plugins</span></div>
+    <div class="item-body">
+      O Claude tem um marketplace de plugins com pacotes de capacidades pré-construídas para funções específicas: gestão de produto, marketing, finanças, jurídico — cada plugin dá ao Claude um conjunto de workflows especializados e comandos slash. Instale os relevantes para o seu trabalho.
+      <div class="item-highlight">Pense em plugins como treinamento profissional para o seu funcionário IA.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f19">
+    <div class="item-header"><span class="item-num purple">19</span><span class="item-title">Conectores (Gmail, Slack, Google Drive, Calendar)</span></div>
+    <div class="item-body">
+      O Claude se conecta diretamente aos seus apps: Gmail, Google Calendar, Slack, Google Drive, Notion, OneDrive, SharePoint, Microsoft 365. Ele pode puxar dados, ler e-mails, verificar sua agenda e referenciar seus arquivos sem que você copie e cole nada.
+      <div class="item-highlight">A maioria dos iniciantes cola informações dos seus apps no Claude manualmente. Conecte-os e deixe o Claude puxar o que precisa.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f20">
+    <div class="item-header"><span class="item-num purple">20</span><span class="item-title">Claude no Chrome</span></div>
+    <div class="item-body">
+      Adicione a extensão Claude no Chrome e o Cowork pode fazer pesquisa baseada em navegador junto com suas operações de arquivo. Ele escolhe o caminho mais rápido: conectores para apps integrados, Chrome para pesquisa na web, acesso direto a arquivos para trabalho local.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f21">
+    <div class="item-header"><span class="item-num purple">21</span><span class="item-title">Processamento de Arquivos em Escala</span></div>
+    <div class="item-body">
+      O Cowork pode processar pastas inteiras de arquivos de uma vez: renomear todos os arquivos seguindo uma convenção, converter formatos em lote, extrair dados de cem PDFs, organizar milhares de arquivos por tipo e data.
+      <div class="item-highlight">A maioria dos iniciantes processa arquivos um por um. Dê ao Claude a pasta inteira.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f22">
+    <div class="item-header"><span class="item-num purple">22</span><span class="item-title">Histórico de Sessões</span></div>
+    <div class="item-body">
+      Cada sessão do Cowork é salva com um histórico completo do que o Claude fez, quais arquivos criou ou modificou e quais decisões tomou. Você pode revisar qualquer sessão passada e ver exatamente o que aconteceu. Se uma tarefa agendada rodou enquanto você estava fora, o log completo estará esperando por você.
+    </div>
+  </div>
+
+  <!-- PARTE 3 -->
+  <div class="part-header" id="a2-part3">
+    <div class="part-label">Parte 3</div>
+    <div class="part-title">Claude Code e Recursos para Desenvolvedores (Recursos 23–32)</div>
+  </div>
+
+  <div class="item" id="a2-f23">
+    <div class="item-header"><span class="item-num purple">23</span><span class="item-title">Claude Code (IA Baseada em Terminal)</span></div>
+    <div class="item-body">
+      O Claude Code roda diretamente no seu terminal. Ele lê seu codebase, escreve código, edita arquivos, executa testes e roda comandos — tudo pela linha de comando. Não é uma janela de chat. É um desenvolvedor IA dentro do seu ambiente de desenvolvimento.
+      <div class="item-highlight">A maioria dos iniciantes usa o chat web para programar. O Claude Code é um nível completamente diferente.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f24">
+    <div class="item-header"><span class="item-num purple">24</span><span class="item-title">Modo de Planejamento (Shift + Tab)</span></div>
+    <div class="item-body">
+      Antes do Claude Code começar a construir qualquer coisa, mude para o Modo de Planejamento. Neste modo, o Claude pensa na arquitetura, faz perguntas de esclarecimento e mapeia a abordagem antes de escrever uma linha de código. Isso previne o erro mais comum dos iniciantes: pular direto para a implementação sem um plano.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f25">
+    <div class="item-header"><span class="item-num purple">25</span><span class="item-title">Arquivo CLAUDE.md</span></div>
+    <div class="item-body">
+      Crie um arquivo <code>CLAUDE.md</code> na raiz do seu projeto. Este é um arquivo de instrução persistente que o Claude Code lê antes de cada sessão: seu stack tecnológico, convenções de código, estrutura de pastas, coisas a evitar. Toda vez que você corrigir o Claude duas vezes na mesma coisa, adicione ao CLAUDE.md.
+      <div class="item-highlight">Este é o recurso mais poderoso que a maioria dos desenvolvedores nunca configura.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f26">
+    <div class="item-header"><span class="item-num purple">26</span><span class="item-title">/compact e /clear</span></div>
+    <div class="item-body">
+      À medida que as conversas ficam mais longas, a qualidade do output do Claude cai porque a janela de contexto se enche. Use <code>/compact</code> para comprimir o histórico em um resumo. Use <code>/clear</code> para começar do zero mantendo as instruções do <code>CLAUDE.md</code>.
+      <div class="item-highlight">Contexto fresco equivale a output melhor. Sempre.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f27">
+    <div class="item-header"><span class="item-num purple">27</span><span class="item-title">Troca de Modelos (Opus vs Sonnet)</span></div>
+    <div class="item-body">
+      Use o Opus para planejamento, arquitetura e raciocínio complexo. Use o Sonnet para execução rápida e implementação. A maioria dos iniciantes usa um modelo para tudo. Alternar entre eles com base na tarefa traz o melhor dos dois mundos.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f28">
+    <div class="item-header"><span class="item-num purple">28</span><span class="item-title">Feedback por Screenshot</span></div>
+    <div class="item-body">
+      Algo parece errado visualmente? Tire um screenshot, cole diretamente no Claude Code com Ctrl+V e descreva o problema. Feedback visual é mais rápido e preciso do que tentar descrever problemas de UI em palavras. Cirule a área problemática e diga "esse espaçamento parece errado" ou "esse botão precisa ser maior."
+    </div>
+  </div>
+
+  <div class="item" id="a2-f29">
+    <div class="item-header"><span class="item-num purple">29</span><span class="item-title">Uma Conversa por Feature</span></div>
+    <div class="item-body">
+      Nunca construa autenticação, depois refatore o banco de dados, depois redesenhe a UI na mesma conversa. O contexto do Claude fica confuso e a qualidade cai. Inicie uma nova conversa para cada feature. Mantenha cada thread focada em uma coisa.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f30">
+    <div class="item-header"><span class="item-num purple">30</span><span class="item-title">Integração com Git</span></div>
+    <div class="item-body">
+      O Claude Code trabalha com Git: pode fazer commits, criar branches e escrever mensagens de commit. Se você não está usando controle de versão com o Claude Code, está correndo riscos desnecessários. Cada mudança deve ser commitada para que você possa reverter se algo quebrar.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f31">
+    <div class="item-header"><span class="item-num purple">31</span><span class="item-title">Conexões com Servidores MCP</span></div>
+    <div class="item-body">
+      MCP (Model Context Protocol) dá ao Claude acesso a ferramentas e fontes de dados externas: busca na web, acesso a banco de dados, processamento de arquivos, automação de navegador e centenas de outras capacidades. Cada servidor MCP é um novo superpoder.
+      <div class="item-highlight">A maioria dos iniciantes usa o Claude de forma isolada. O MCP conecta-o ao mundo real.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a2-f32">
+    <div class="item-header"><span class="item-num purple">32</span><span class="item-title">Context Engineering com Arquivos .md</span></div>
+    <div class="item-body">
+      Além do <code>CLAUDE.md</code>, você pode criar arquivos markdown adicionais que fornecem ao Claude conhecimento específico para tarefas específicas: um <code>regras.md</code> para estilo de escrita, um <code>stack.md</code> para seu stack tecnológico, um <code>personas.md</code> para seus perfis de audiência. Referencie esses arquivos nos prompts e o Claude os segue perfeitamente.
+    </div>
+  </div>
+
+  <!-- PARTE 4 -->
+  <div class="part-header" id="a2-part4">
+    <div class="part-label">Parte 4</div>
+    <div class="part-title">API e Configurações Avançadas (Recursos 33–40)</div>
+  </div>
+
+  <div class="item" id="a2-f33">
+    <div class="item-header"><span class="item-num purple">33</span><span class="item-title">Acesso via API</span></div>
+    <div class="item-body">
+      O Claude tem uma API completa que permite integrá-lo em seus próprios aplicativos, scripts e workflows. Tudo que você faz no chat pode ser feito programaticamente — e muito mais. Obtenha sua chave de API e comece a construir.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f34">
+    <div class="item-header"><span class="item-num purple">34</span><span class="item-title">System Prompts via API</span></div>
+    <div class="item-body">
+      Através da API, você pode definir system prompts que configuram o comportamento do Claude em um nível que a interface web não consegue igualar. Aplicações em produção usam isso para criar comportamento de IA altamente especializado e consistente para casos de uso específicos.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f35">
+    <div class="item-header"><span class="item-num purple">35</span><span class="item-title">Respostas em Streaming</span></div>
+    <div class="item-body">
+      A API suporta streaming, o que significa que a resposta do Claude começa a aparecer em tempo real enquanto é gerada, em vez de esperar a resposta completa. Para aplicações onde velocidade é crucial, isso é essencial.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f36">
+    <div class="item-header"><span class="item-num purple">36</span><span class="item-title">Tool Use e Function Calling</span></div>
+    <div class="item-body">
+      Através da API, o Claude pode chamar funções que você define. Ele decide quando usar uma ferramenta, gera a chamada de função e processa o resultado. É isso que transforma o Claude de um gerador de texto em um agente autônomo que pode tomar ações reais.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f37">
+    <div class="item-header"><span class="item-num purple">37</span><span class="item-title">Controle de Temperature</span></div>
+    <div class="item-body">
+      A temperature controla quão criativas ou determinísticas são as respostas do Claude. Temperature mais baixa = outputs mais previsíveis e consistentes. Temperature mais alta = respostas mais criativas e variadas. A maioria dos usuários nunca toca nisso. Para casos de uso em produção, importa enormemente.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f38">
+    <div class="item-header"><span class="item-num purple">38</span><span class="item-title">Saídas Estruturadas (Modo JSON)</span></div>
+    <div class="item-body">
+      Force o Claude a retornar respostas em formatos JSON exatos que correspondam a um schema que você define. Sem mais análise de texto confuso. Sem mais esperança de que o formato esteja certo. Defina a estrutura e o Claude a segue perfeitamente toda vez.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f39">
+    <div class="item-header"><span class="item-num purple">39</span><span class="item-title">Processamento em Batch</span></div>
+    <div class="item-body">
+      A API suporta requisições em lote — envie múltiplos prompts de uma vez e receba todos os resultados juntos. Se você precisa processar cem documentos, analisar mil pontos de dados ou gerar cinquenta peças de conteúdo, o processamento em batch torna isso prático.
+    </div>
+  </div>
+
+  <div class="item" id="a2-f40">
+    <div class="item-header"><span class="item-num purple">40</span><span class="item-title">Frameworks de Avaliação (Evals)</span></div>
+    <div class="item-body">
+      Construa testes automatizados que verificam se os outputs do Claude atendem aos seus padrões. Defina outputs esperados, execute seus prompts contra eles e meça a precisão automaticamente.
+      <div class="item-highlight">É o que separa quem está experimentando o Claude de quem está rodando o Claude em produção.</div>
+    </div>
+  </div>
+
+  <div class="article-divider"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       ARTIGO 3
+  ═══════════════════════════════════════════════ -->
+  <div class="article-hero" id="artigo3">
+    <div class="article-tag" style="color:var(--accent3)">Artigo 03 — Uso Avançado</div>
+    <h2 class="article-title">Como Usar o Claude de Verdade: 18 Passos para Desbloquear 100% do seu Potencial</h2>
+    <p class="article-intro" style="border-left-color:var(--accent3)">A maioria das pessoas usa o Claude como um buscador sofisticado. Estes 18 passos mostram o que ele realmente é: um parceiro de raciocínio que evolui junto com você.</p>
+    <div class="article-credit green">
+      <span>✍︎</span>
+      <span>Anatoli Kpadze</span>
+      <span class="sep">·</span>
+      <span>X: <a href="https://x.com/AnatoliKopadze" target="_blank" rel="noopener">@AnatoliKopadze</a></span>
+    </div>
+  </div>
+
+  <!-- Seção: Configuração -->
+  <div class="part-header" id="a3-config">
+    <div class="part-label" style="color:var(--accent3)">Configuração</div>
+    <div class="part-title">Configure uma vez, colha sempre</div>
+  </div>
+
+  <div class="item" id="a3-s1">
+    <div class="item-header"><span class="item-num green">01</span><span class="item-title">Crie um Projeto, não um chat avulso</span></div>
+    <div class="item-body">
+      Toda vez que você abre um chat novo no Claude, ele começa com memória zero. Não sabe seu nome, seu trabalho, seus objetivos nem como você gosta de se comunicar. Você passa as primeiras mensagens se reapresentando — ou não se reapresenta e recebe respostas genéricas.
+      <br><br>
+      Projetos resolvem isso. Um Projeto é um espaço de trabalho persistente onde o Claude mantém contexto em todas as conversas dentro dele. Configure uma vez e cada sessão seguinte começa com o Claude já sabendo quem você é.
+      <div class="item-highlight">Acesse o Claude, clique em Projetos na barra lateral e crie um novo. Nomeie como "Trabalho" ou "Pessoal". Tudo que vem a seguir vive dentro desse Projeto.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s2">
+    <div class="item-header"><span class="item-num green">02</span><span class="item-title">Diga ao Claude quem você é</span></div>
+    <div class="item-body">
+      Antes de ajudar bem, o Claude precisa entender você. A maioria das pessoas pula essa etapa e depois estranha por que as respostas parecem ligeiramente deslocadas. Cole este template no seu Projeto e preencha cada campo com honestidade. Quanto mais específico, melhor cada resposta.
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Meu nome é [seu nome].
+
+Trabalho como [seu cargo ou profissão]. Minhas principais responsabilidades são [2-3 coisas que você faz no dia a dia].
+
+Meus maiores objetivos agora são [1-3 metas específicas].
+
+Uso o Claude principalmente para [liste seus casos de uso — escrita, pesquisa, análise, aprendizado, código, etc].
+
+Meu background e nível de conhecimento: [o que você domina, o que está aprendendo, o que é novidade].
+
+Como gosto de receber informações: [ex: direto e conciso / detalhado com exemplos / passo a passo / sem bullets / parágrafos curtos].
+
+O que não quero: [ex: sem disclaimers, sem linguagem corporativa, não repita o que acabei de dizer, não comece com "Ótima pergunta"].
+
+Temas e áreas que me importam: [seus interesses, setor, nicho].</div>
+      </div>
+      <div class="item-highlight">Salve isso na base de conhecimento do seu Projeto. O Claude vai ler no início de cada conversa.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s3">
+    <div class="item-header"><span class="item-num green">03</span><span class="item-title">Transforme isso em Instruções Personalizadas</span></div>
+    <div class="item-body">
+      Colar seu perfil é um bom começo. Mas Instruções Personalizadas vão além: dizem ao Claude não apenas quem você é, mas exatamente como se comportar com você por padrão. Após preencher o template acima, use este prompt:
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Com base em tudo que te contei sobre mim, escreva um conjunto de instruções personalizadas para este Projeto do Claude.
+
+As instruções devem:
+- Descrever quem sou e o que faço
+- Definir meu estilo e formato de comunicação padrão
+- Dizer ao Claude o que nunca fazer ao trabalhar comigo
+- Definir o tom que quero em cada resposta
+- Incluir comportamentos padrão que quero em toda sessão
+
+Escreva em segunda pessoa, como se o Claude estivesse lendo regras sobre como me ajudar. Seja específico. Sem conselhos genéricos. Menos de 400 palavras.</div>
+      </div>
+      <div class="item-highlight">Cole o resultado nas Instruções do Projeto. Isso se torna o modo operacional permanente do Claude para cada conversa neste Projeto.</div>
+    </div>
+  </div>
+
+  <!-- Seção: Mentalidade -->
+  <div class="part-header" id="a3-mindset">
+    <div class="part-label" style="color:var(--accent3)">Mentalidade</div>
+    <div class="part-title">O Claude não é o que você pensa</div>
+  </div>
+
+  <div class="item" id="a3-s4">
+    <div class="item-header"><span class="item-num green">04</span><span class="item-title">O Claude não é um buscador</span></div>
+    <div class="item-body">
+      A maioria das pessoas usa o Claude como usa o Google: digita uma pergunta e espera uma resposta. Esta é a forma de menor valor de usar a ferramenta.
+      <br><br>
+      O Claude não é uma ferramenta de recuperação de informação. É um parceiro de raciocínio. Ele não apenas puxa dados — ele raciocina, sintetiza, argumenta e constrói sobre contexto. No momento em que você o trata como buscador, corta sua utilidade em 80%.
+      <div class="item-highlight">Em vez de "O que é prompt caching?" → tente: "Estou construindo um workflow que chama o Claude 20 vezes por sessão. Me explique como funciona o prompt caching e se ele realmente reduziria meus custos nesse contexto." O segundo prompt dá ao Claude um problema para resolver com você. O primeiro dá uma definição para recitar.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s5">
+    <div class="item-header"><span class="item-num green">05</span><span class="item-title">Peça ao Claude que faça perguntas primeiro</span></div>
+    <div class="item-body">
+      Esta é uma das técnicas mais poderosas que quase ninguém usa. Antes de o Claude iniciar qualquer tarefa complexa, peça que ele colete informações de você primeiro. Quando o Claude faz perguntas antes de começar, o output é dramaticamente melhor porque está construído na base certa.
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Antes de começar, me faça as 5 perguntas mais importantes que te ajudariam a fazer isso bem.
+
+Após eu responder, aí sim comece.</div>
+      </div>
+      Ou para uma tarefa específica:
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Preciso que me ajude a escrever um e-mail frio para um cliente em potencial.
+
+Antes de escrever qualquer coisa, me pergunte o que você precisa saber para tornar este e-mail genuinamente bom, não genérico.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seção: Técnicas -->
+  <div class="part-header" id="a3-tecnicas">
+    <div class="part-label" style="color:var(--accent3)">Técnicas</div>
+    <div class="part-title">O que mesmo usuários regulares não sabem</div>
+  </div>
+
+  <div class="item" id="a3-s6">
+    <div class="item-header"><span class="item-num green">06</span><span class="item-title">Clone seu estilo de escrita</span></div>
+    <div class="item-body">
+      Quando o Claude escreve na sua voz sem exemplos, ele escreve na própria voz. O output é gramaticalmente correto e completamente errado em tom. Soa como IA porque é IA. Dê ao Claude de três a cinco amostras da sua própria escrita e peça que analise seus padrões — não apenas descreva seu estilo.
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Aqui estão 3 exemplos da minha escrita:
+
+[cole amostra 1]
+[cole amostra 2]
+[cole amostra 3]
+
+Analise meu estilo em detalhe. Observe: comprimento das frases, ritmo, escolhas de vocabulário, como abro e fecho parágrafos, o que evito, meu grau de formalidade, e quaisquer padrões que tornem minha escrita distinta.
+
+A partir daqui, quando eu pedir que escreva algo para mim, corresponda exatamente a este estilo. Não volte para seus próprios padrões.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s7">
+    <div class="item-header"><span class="item-num green">07</span><span class="item-title">O Claude como seu parceiro de debate</span></div>
+    <div class="item-body">
+      A maioria das pessoas pede ao Claude para ajudar com ideias — o Claude constrói sobre o que você diz, adiciona, expande. Você recebe concordância e elaboração. Isso é útil às vezes. Mas não é como você testa uma ideia sob pressão.
+      <br><br>
+      Antes de se comprometer com qualquer plano, decisão ou texto, peça ao Claude para atacá-lo. Não criticar. <em>Atacar</em>. A distinção importa.
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Aqui está meu plano: [descreva seu plano]
+
+Seu trabalho é destruí-lo. Encontre cada premissa que posso estar errando. Encontre cada forma como isso pode falhar. Argumente a posição oposta com força máxima. Sem educação. Sem qualificações. Apenas ataque.
+
+Depois disso, defenda minha posição. Construa o argumento mais forte possível para que eu esteja certo.
+
+Então me diga o que você realmente pensa.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s8">
+    <div class="item-header"><span class="item-num green">08</span><span class="item-title">Raciocínio Estendido (Extended Thinking)</span></div>
+    <div class="item-body">
+      A maioria dos usuários nunca ativou isso. O Raciocínio Estendido é um modo em que o Claude raciocina sobre um problema passo a passo antes de responder, em vez de ir direto ao output. Para tarefas simples, não é necessário. Para decisões complexas, análises ou qualquer pergunta onde você quer que o Claude realmente pense ao invés de reconhecer padrões — ative.
+      <br><br>
+      No Claude, clique no ícone de cérebro antes de enviar. Ou adicione ao prompt:
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Pense cuidadosamente antes de responder.
+
+Trabalhe o problema passo a passo, mostre seu raciocínio, identifique onde há incerteza e então me dê sua conclusão.</div>
+      </div>
+      <div class="item-highlight">A diferença na qualidade do output em perguntas difíceis é significativa.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s9">
+    <div class="item-header"><span class="item-num green">09</span><span class="item-title">O Claude escreve prompts para o Claude</span></div>
+    <div class="item-body">
+      Esta é a coisa mais subutilizada que você pode fazer. Se não sabe como formular um prompt para o Claude em uma tarefa específica, peça ao Claude que escreva o prompt por você. O Claude sabe que tipo de instrução produz resultados melhores. Deixe-o usar esse conhecimento a seu favor.
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Preciso que o Claude me ajude a [descreva sua tarefa real].
+
+Escreva o melhor prompt possível para esta tarefa.
+
+Inclua papel, contexto, instruções de formato e quaisquer restrições que melhorem o output.
+
+Depois use esse prompt imediatamente.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seção: Eficiência -->
+  <div class="part-header" id="a3-eficiencia">
+    <div class="part-label" style="color:var(--accent3)">Eficiência</div>
+    <div class="part-title">Como usar menos tokens e obter mais</div>
+  </div>
+
+  <div class="item" id="a3-s10">
+    <div class="item-header"><span class="item-num green">10</span><span class="item-title">Especifique o tamanho do output</span></div>
+    <div class="item-body">
+      O padrão do Claude é escrever o quanto achar adequado — geralmente mais do que você precisa, o que significa mais tokens, mais tempo de leitura e mais ruído. Diga ao Claude exatamente o tamanho que quer antes de começar.
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Responda em no máximo 3 frases.
+Dê-me 5 bullets. Sem explicações. Apenas os pontos.
+Escreva em menos de 150 palavras.</div>
+      </div>
+      <div class="item-highlight">Esta instrução reduz o uso de tokens em 40 a 60% na maioria das tarefas sem perder nenhum valor real.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s11">
+    <div class="item-header"><span class="item-num green">11</span><span class="item-title">Elimine o preâmbulo</span></div>
+    <div class="item-body">
+      Toda resposta do Claude começa por padrão com algo que você não pediu: "Ótima pergunta. Deixe-me explicar." Ou uma reapresentação do que você disse. Ou um disclaimer. Ou um resumo final que repete tudo que acabou de dizer. Adicione às suas Instruções Personalizadas:
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Nunca comece respostas com preâmbulo, afirmações ou reapresentações da minha pergunta.
+
+Vá direto à resposta.
+
+Não adicione resumo ao final a menos que eu peça especificamente.
+
+Sem disclaimers a menos que o tema genuinamente exija.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s12">
+    <div class="item-header"><span class="item-num green">12</span><span class="item-title">Não se reexplique em cada conversa</span></div>
+    <div class="item-body">
+      Se você está colando as mesmas informações de background em cada chat novo, está desperdiçando tokens toda vez e criando um hábito que custa mais à medida que seu uso do Claude escala. É exatamente para isso que servem os Projetos e as Instruções Personalizadas. Coloque seu contexto uma vez. Deixe o Claude ler automaticamente no início de cada sessão.
+      <div class="item-highlight">Se ainda não usa Projetos, comece por lá antes de qualquer outra coisa neste artigo.</div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s13">
+    <div class="item-header"><span class="item-num green">13</span><span class="item-title">Inicie uma conversa nova para um tópico novo</span></div>
+    <div class="item-body">
+      O Claude carrega o contexto de tudo dito anteriormente na conversa. Quando você troca de assunto dentro de um chat longo, o Claude ainda tem todo o contexto anterior carregado — mais tokens por resposta, processamento mais lento e sangramento de contexto afetando seu novo tópico. Ao mudar para algo não relacionado, inicie um chat novo dentro do seu Projeto. Você mantém a memória do Projeto. Perde a bagagem irrelevante.
+    </div>
+  </div>
+
+  <!-- Seção: Prompts prontos -->
+  <div class="part-header" id="a3-prompts">
+    <div class="part-label" style="color:var(--accent3)">Prompts Prontos</div>
+    <div class="part-title">Use agora mesmo</div>
+  </div>
+
+  <div class="item" id="a3-s14">
+    <div class="item-header"><span class="item-num green">14</span><span class="item-title">Entenda qualquer coisa por analogias (Método Feynman)</span></div>
+    <div class="item-body">
+      A maioria das explicações que o Claude dá por padrão é tecnicamente correta e praticamente inútil: usa o mesmo vocabulário do assunto que você está tentando entender. O método Feynman força a compreensão pela simplicidade.
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Explique [tema] usando apenas analogias e exemplos do cotidiano. Sem jargão. Assuma que não tenho nenhuma base nesta área.
+
+Após cada analogia, verifique se realmente entendi fazendo uma pergunta. Com base na minha resposta, aprofunde ou ajuste a explicação.
+
+Continue até eu conseguir explicar de volta para você com minhas próprias palavras sem usar nenhum termo técnico.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s15">
+    <div class="item-header"><span class="item-num green">15</span><span class="item-title">Planejamento de viagem construído do jeito que você viaja</span></div>
+    <div class="item-body">
+      A maioria dos planejamentos de viagem começa com destinos e termina com um roteiro genérico que você encontraria em qualquer blog. O Claude pode fazer diferente: construir um plano com base no seu estilo específico de viagem, ritmo, orçamento e o que realmente importa para você.
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Estou planejando uma viagem para [destino]. Ficarei por [número de dias]. Meu orçamento é de aproximadamente [valor] por dia incluindo hospedagem.
+
+Veja como eu viajo de verdade: [descreva seu estilo — manhãs lentas ou dias cheios, lugares turísticos ou locais, museus ou gastronomia, ativo ou relaxado, solo ou acompanhado, etc].
+
+Coisas que quero evitar: [multidões, armadilhas turísticas, restaurantes caros, longas viagens de transporte, etc].
+
+Monte um roteiro dia a dia que se encaixe nisso. Para cada dia, inclua onde ficar, o que fazer, onde comer e qualquer logística que preciso saber. Sinalize tudo que exige reserva antecipada.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s16">
+    <div class="item-header"><span class="item-num green">16</span><span class="item-title">Análise de despesas mensais com conclusões reais</span></div>
+    <div class="item-body">
+      A maioria das pessoas olha o extrato bancário e se sente vagamente mal com os gastos sem entender o que realmente está acontecendo. Funciona melhor quando você cola dados reais, não estimativas.
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Vou colar minhas despesas do último mês. Analise e me diga:
+
+1. Em quais categorias estou gastando mais
+2. Onde meu gasto parece incomum comparado aos meus objetivos
+3. O que posso cortar sem afetar significativamente minha vida
+4. No que provavelmente estou gastando de menos e que importa
+5. Uma mudança específica que teria o maior impacto financeiro
+
+Aqui estão minhas despesas: [cole seu extrato ou lista de gastos]
+
+Meus objetivos financeiros agora: [descreva o que está tentando fazer — poupar mais, quitar dívida, investir, etc]</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s17">
+    <div class="item-header"><span class="item-num green">17</span><span class="item-title">O Claude como seu parceiro pessoal de reflexão</span></div>
+    <div class="item-body">
+      A maioria das pessoas não tem alguém na vida que ouça sem julgamento, faça as perguntas certas e ajude a trabalhar algo em que está presa sem impor sua própria agenda. O Claude pode preencher esse papel — mas só se você der as instruções certas. Não é terapia. É autorreflexão estruturada com uma perspectiva externa.
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Quero conversar sobre algo com que estou lidando. Seu trabalho não é me dar conselhos imediatamente.
+
+Primeiro, me faça perguntas para entender a situação completamente: o que está acontecendo, como me sinto sobre isso, o que já tentei e que resultado estou esperando.
+
+Depois de entender o quadro completo, reflita o que está ouvindo — não apenas os fatos, mas o que parece estar por baixo deles.
+
+Só então ofereça sua perspectiva. Seja honesto, não tranquilizador. Me diga o que você realmente pensa, incluindo o que eu talvez não queira ouvir.
+
+Aqui está o que está na minha cabeça: [descreva o que quer pensar]</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="item" id="a3-s18">
+    <div class="item-header"><span class="item-num green">18</span><span class="item-title">Stress-test de qualquer ideia de negócio antes de se comprometer</span></div>
+    <div class="item-body">
+      A maioria das ideias de negócio morre porque as pessoas se apaixonam por elas antes de testá-las. Gastam meses construindo algo que ninguém quer porque nunca perguntaram honestamente se a ideia era boa. O Claude pode ser um filtro inicial implacável — não para matar ideias, mas para encontrar os problemas reais antes que custam tempo e dinheiro.
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+        <div class="code-block">Tenho uma ideia de negócio que quero testar antes de investir tempo sério nela.
+
+Aqui está a ideia: [descreva em detalhe — o que é, para quem é, como gera dinheiro, por que você acha que funciona]
+
+Seu trabalho é encontrar tudo que está errado. Especificamente:
+
+1. Que premissas estou fazendo que podem estar erradas
+2. Quem já faz isso e por que posso perder para eles
+3. Por que o cliente-alvo pode não pagar por isso
+4. O que precisaria ser verdade para isso funcionar, e quão provável é isso
+5. O maior problema desta ideia
+
+Seja específico. Riscos genéricos como "o mercado pode não estar pronto" não são úteis. Me dê a versão real de cada problema.
+
+Depois me diga como a ideia precisaria ser para realmente funcionar.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<button class="menu-toggle" id="menuBtn" aria-label="Menu">☰</button>
+
+<script>
+  // Toggle group open/close AND scroll to article top
+  function toggleGroupAndScroll(el, articleId) {
+    el.parentElement.classList.toggle('open');
+    const target = document.getElementById(articleId);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.innerWidth <= 860) {
+      document.getElementById('sidebar').classList.remove('open');
+    }
+  }
+
+  // Copy prompt text
+  function copyPrompt(btn) {
+    const text = btn.nextElementSibling.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  // Mobile menu toggle
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // Active nav link on scroll
+  const allItems = document.querySelectorAll('.item[id], .part-header[id], .article-hero[id]');
+  const navLinks = document.querySelectorAll('.nav-items a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(l => {
+          l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  allItems.forEach(el => observer.observe(el));
+
+  // Auto-open nav group when item link is clicked
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      const group = link.closest('.nav-group');
+      if (group) group.classList.add('open');
+      if (window.innerWidth <= 860) {
+        document.getElementById('sidebar').classList.remove('open');
+      }
+    });
+  });
+</script>
+</body>
+</html>
